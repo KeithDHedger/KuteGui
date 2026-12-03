@@ -32,3 +32,4 @@ QStatusBar			*status;
 QString				folderPath="";
 QDir					folder;
 QString				path;
+QString				realDataDir;

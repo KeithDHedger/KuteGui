@@ -43,8 +43,10 @@ int main(int argv, char **args)
 	app.setApplicationName("K.U.T.E. Gui");
 	app.setApplicationVersion(PACKAGE_VERSION);
 
-	QIcon::setThemeSearchPaths(QStringList()<<QString("%1/icons").arg(DATADIR)<<QString("/usr/share/icons")<<QString("%1/.icons").arg(getenv("HOME")));
-	QIcon::setFallbackSearchPaths(QStringList()<<QString("%1/icons").arg(DATADIR)<<QString("/usr/share/icons")<<QString("%1/.icons").arg(getenv("HOME")));
+	realDataDir=QString("%1%2").arg(getenv("APPDIR")).arg(DATADIR);
+
+	QIcon::setThemeSearchPaths(QStringList()<<QString("%1/usr/share/icons").arg(getenv("APPDIR"))<<QString("/usr/share/icons")<<QString("%1/.icons").arg(getenv("HOME")) <<QString("%1/icons").arg(realDataDir) );
+	QIcon::setFallbackSearchPaths(QStringList()<<QString("%1/usr/share/icons").arg(getenv("APPDIR"))<<QString("/usr/share/icons")<<QString("%1/.icons").arg(getenv("HOME"))  <<QString("%1/icons").arg(realDataDir));
 	QIcon::setFallbackThemeName("kuteguiicons");
 
 	mainWindow=new QMainWindow;

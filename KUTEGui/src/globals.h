@@ -53,5 +53,6 @@ extern QStatusBar		*status;
 extern QString			folderPath;
 extern QDir				folder;
 extern QString			path;
+extern QString			realDataDir;
 
 #endif

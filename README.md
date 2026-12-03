@@ -10,3 +10,5 @@ make
 
 You will need to install the Qt6 development files, and K.U.T.E. available here:  
 https://github.com/KeithDHedger/Kute
+
+There is now an AppImage in the main directory, tested on mint and void, supplied 'AS IS' use or not, no guarantees.  

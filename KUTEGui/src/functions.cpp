@@ -197,8 +197,9 @@ QMenu* setHelpMenu(void)
 				{
 					case ABOUTITEM:
 						{
-							AboutBoxClass	about(qApp->activeWindow(),QString("%1/pixmaps/KUTEGui.png").arg(DATADIR));
-							QFile			file(QString("%1/docs/gpl-3.0.txt").arg(DATADIR));
+							AboutBoxClass	about(qApp->activeWindow(),QString("%1/pixmaps/KUTEGui.png").arg(realDataDir));
+
+							QFile			file(QString("%1/docs/gpl-3.0.txt").arg(realDataDir));
 							if(file.open(QIODevice::ReadOnly | QIODevice::Text))
 								{
 									QTextStream in(&file);
@@ -220,7 +221,7 @@ QMenu* setHelpMenu(void)
 
 					case HELPITEM:
 						{
-							AboutBoxClass::showHelp(QString("%1/docs/help/help.html").arg(DATADIR));
+							AboutBoxClass::showHelp(QString("%1/docs/help/help.html").arg(realDataDir));
 						}
 						break;
 				}
