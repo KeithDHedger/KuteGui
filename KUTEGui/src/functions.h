@@ -21,6 +21,7 @@
 #ifndef _FUNCTIONS_
 #define _FUNCTIONS_
 
+#include "config.h"
 #include "globals.h"
 
 QWidget *setUpTag(const char* label);
@@ -31,5 +32,9 @@ void selectAllTags(void);
 void deSelectAllTags(void);
 void writeAllTags(void);
 QMenu* setHelpMenu(void);
+void doTitleCase(void);
+
+void loadFolder(QString path);
+void loadFile(QString path);
 
 #endif

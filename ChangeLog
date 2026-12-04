@@ -1,5 +1,8 @@
 0.5.0
-Added appimage to main folder.
+Added set selected tabs to titlecase.
+Added loading files from cli.
+Added loading folder from cli.
+Added appimage to main lastFolder.
 Fixed links.
 Added help.
 Added context menu to list.
@@ -15,7 +18,7 @@ Added write tags.
 Added clear all tags.
 Added select all tags.
 Added menubar.
-Save last folder.
+Save last lastFolder.
 Added *.m4a.
 
 0.0.0

@@ -21,11 +21,11 @@
 #include "config.h"
 #include "globals.h"
 
-int main(int argv, char **args)
+int main(int argc, char **argv)
 {
 	int			retval;
 	QSettings	prefs("KDHedger",PACKAGE_NAME);
-	QApplication	app(argv,args);
+	QApplication	app(argc,argv);
 	QVBoxLayout	*vbox=NULL;
 	QWidget		*hbox;
 	QWidget		*centre;
@@ -33,6 +33,7 @@ int main(int argv, char **args)
 	QAction		*act;
 	QToolBar		*toolbar;
 	QWidget		*stretchwidg;
+	bool			useargs=false;
 
 	if(QProcess::execute("sh",QStringList()<<"-c"<<"which kute 2>&1 >/dev/null")==1)
 		{
@@ -54,7 +55,30 @@ int main(int argv, char **args)
 	vbox=new QVBoxLayout(centre);
 
 	folderPath=prefs.value("app/lastfolder").toString();
-	folder.setPath(folderPath);
+	lastFolder.setPath(folderPath);
+
+	list=new QListWidget;
+
+	if(argc>1)
+		{
+			if(QFileInfo(argv[1]).isDir()==true)
+				{
+					folderPath=argv[1];
+					lastFolder.setPath(folderPath);
+				}
+			else if(QFileInfo(argv[1]).isFile()==true)
+				{
+					list->clear();
+					clearTags();
+					for(int j=1;j<argc;j++)
+						{
+							loadFile(argv[j]);
+							folderPath=argv[j];
+							useargs=true;
+						}
+				}
+		}
+
 	mbar=mainWindow->menuBar();
 	toolbar=new QToolBar(mainWindow);
 	mainWindow->addToolBar(toolbar);
@@ -67,13 +91,12 @@ int main(int argv, char **args)
 	toolbar->addAction(act);
 	QObject::connect(act,&QAction::triggered,[&prefs](bool checked)
 		{
-			folderPath=QFileDialog::getOpenFileName(mainWindow,"Select File ...",folder.path(),("Images (*.mp3 *.m4a *.flac *.mp4)"));
-			prefs.setValue("app/lastfolder",folder.path());
+			folderPath=QFileDialog::getOpenFileName(mainWindow,"Select File ...",lastFolder.path(),("Sound Files (*.mp3 *.m4a *.flac *.mp4)"));
 			list->clear();
 			clearTags();
-			
-			list->addItem(QFileInfo(folderPath).fileName());
-			folder.setPath(QFileInfo(folderPath).path());
+			loadFile(folderPath);
+			lastFolder.setPath(QFileInfo(folderPath).path());
+
 			if(list->count()>0)
 				{
 					list->setCurrentRow(0,QItemSelectionModel::Current);
@@ -85,12 +108,9 @@ int main(int argv, char **args)
 	toolbar->addAction(act);
 	QObject::connect(act,&QAction::triggered,[&prefs](bool checked)
 		{
-			folderPath=QFileDialog::getExistingDirectory(mainWindow,"Select Folder ...",folder.path());
-			folder.setPath(folderPath);
-			prefs.setValue("app/lastfolder",folder.path());
-			list->clear();
-			clearTags();
-			list->addItems(folder.entryList(QStringList()<<"*.flac"<<"*.mp3"<<"*.mp4"<<"*.m4a",QDir::Files | QDir::NoDotAndDotDot,QDir::Name));
+			folderPath=QFileDialog::getExistingDirectory(mainWindow,"Select Folder ...",lastFolder.path());
+			loadFolder(folderPath);
+
 			if(list->count()>0)
 				{
 					list->setCurrentItem(list->item(0));
@@ -147,6 +167,13 @@ int main(int argv, char **args)
 			deSelectAllTags();
 		});
 
+	act=tagMenu->addAction(QIcon::fromTheme("insert-text"),"Title Case Selected Tags");
+	toolbar->addAction(act);
+	QObject::connect(act,&QAction::triggered,[](bool checked)
+		{
+			doTitleCase();
+		});
+
 	stretchwidg=new QWidget(toolbar);
 	stretchwidg->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Preferred);
 	toolbar->addWidget(stretchwidg);
@@ -166,8 +193,9 @@ int main(int argv, char **args)
 			vbox->addWidget(hbox);
 		}
 
-	list=new QListWidget;
-	list->addItems(folder.entryList(QStringList()<<"*.flac"<<"*.mp3"<<"*.mp4"<<"*.m4a",QDir::Files | QDir::NoDotAndDotDot,QDir::Name));
+	if(useargs==false)
+		loadFolder(lastFolder.path());
+
 	list->setContextMenuPolicy(Qt::CustomContextMenu);
 	QObject::connect(list, &QListWidget::customContextMenuRequested,[](const QPoint &pos)
 		{
@@ -183,7 +211,7 @@ int main(int argv, char **args)
 					act=menu.addAction(QIcon::fromTheme("edit-copy"),"Copy Path");
 					QObject::connect(act,&QAction::triggered,[item]()
 						{
-							qApp->clipboard()->setText(folder.path()+"/"+item->text());
+							qApp->clipboard()->setText(lastFolder.path()+"/"+item->text());
 						});
 
 					menu.exec(list->mapToGlobal(pos));
@@ -222,7 +250,7 @@ int main(int argv, char **args)
 	retval=app.exec();
 
 	prefs.setValue("app/geometry",mainWindow->saveGeometry());
-	prefs.setValue("app/lastfolder",folder.path());
+	prefs.setValue("app/lastfolder",QFileInfo(list->currentItem()->data(Qt::UserRole).toString()).path());
 
 	delete mainWindow;
 

@@ -30,6 +30,6 @@ QMenu				*tagMenu;
 QListWidget			*list;
 QStatusBar			*status;
 QString				folderPath="";
-QDir					folder;
+QDir					lastFolder;
 QString				path;
 QString				realDataDir;

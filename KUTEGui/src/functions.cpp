@@ -54,7 +54,7 @@ void clearTags(void)
 void setTags(void)
 {
 	QT_RunExternalProc	procs;
-	QStringList			tsl=QStringList()<<QString("kute -q \"%1/%2\"").arg(folder.path()).arg(list->currentItem()->text());
+	QStringList			tsl=QStringList()<<QString("kute -q \"%1\"").arg(list->currentItem()->data(Qt::UserRole).toString());
 
 	procs.readByLine=true;
 	procs.connectCB([](QString msg)
@@ -64,6 +64,7 @@ void setTags(void)
 
 			tagname.replace(QRegularExpression(R"RX((.*)="(.*)")RX"),"\\1");
 			tagdata.replace(QRegularExpression(R"RX((.*)="(.*)")RX"),"\\2");
+
 			for(int j=TITLE;j<NOMORETAGS;j++)
 				{
 					if(tagname==QString(tagNames[j]).toUpper())
@@ -90,7 +91,7 @@ void writeTags(void)
 			QString corrected;
 			command="kute";
 
-			status->showMessage(QString("Setting tags for %1/%2 ...").arg(folder.path()).arg(list->currentItem()->text()),0);
+			status->showMessage(QString("Setting tags for %1 ...").arg(list->currentItem()->data(Qt::UserRole).toString()),0);
 			status->repaint();
 			for(entryBox eb:tags)
 				{
@@ -102,8 +103,7 @@ void writeTags(void)
 						}
 					tagnum++;
 				}
-			command+=QString(" \"%1/%2\"").arg(folder.path()).arg(list->currentItem()->text());
-
+			command+=QString(" \"%1\"").arg(list->currentItem()->data(Qt::UserRole).toString());
 			procs.setStdErrFileOption(stdErrOption::toFile,"/tmp/kutegui-error.log");
 			procs.setCommands(QStringList()<<command);
 			procs.runCommands();
@@ -130,7 +130,7 @@ void writeAllTags(void)
 
 					list->setCurrentItem(list->item(j));
 					setTags();
-					status->showMessage(QString("Setting tags for %1/%2 ...").arg(folder.path()).arg(list->currentItem()->text()),0);
+					status->showMessage(QString("Setting tags for %1 ...").arg(list->currentItem()->data(Qt::UserRole).toString()),0);
 					status->repaint();
 					for(entryBox eb:tags)
 						{
@@ -142,7 +142,7 @@ void writeAllTags(void)
 								}
 							tagnum++;
 						}
-					command+=QString(" \"%1/%2\"").arg(folder.path()).arg(list->currentItem()->text());
+					command+=QString(" \"%1\"").arg(list->currentItem()->data(Qt::UserRole).toString());
 
 					procs.setStdErrFileOption(stdErrOption::toFile,"/tmp/kutegui-error.log");
 					procs.setCommands(QStringList()<<command);
@@ -152,6 +152,23 @@ void writeAllTags(void)
 	list->setCurrentItem(list->item(0));
 	setTags();
 	status->clearMessage();	
+}
+
+void doTitleCase(void)
+{
+	QStringList words;
+	for(entryBox te:tags)
+		{
+			if(te.use->checkState()==Qt::Checked)
+				{
+					words=te.tag->text().toLower().split(QLatin1Char(' '),Qt::SkipEmptyParts);
+					for(QString &word:words)
+						{
+							word[0]=word[0].toTitleCase();
+						}
+					te.tag->setText(words.join(QLatin1Char(' ')));
+				}
+		}
 }
 
 void selectAllTags(void)
@@ -227,4 +244,34 @@ QMenu* setHelpMenu(void)
 				}
 		});
 	return(menu);
+}
+
+void loadFolder(QString path)
+{
+	list->clear();
+	clearTags();
+
+	list->addItems(QDir(path).entryList(QStringList()<<"*.flac"<<"*.mp3"<<"*.mp4"<<"*.m4a",QDir::Files | QDir::NoDotAndDotDot,QDir::Name));
+
+	for(int j=0;j<list->count();j++)
+		{
+			QListWidgetItem	*li=list->item(j);
+			li->setData(Qt::UserRole, QVariant(path+"/"+li->text()));
+		}
+
+	if(list->count()>0)
+		{
+			list->setCurrentItem(list->item(0));
+			setTags();
+		}
+}
+
+void loadFile(QString path)
+{
+	folderPath=path;
+	QListWidgetItem *li=new QListWidgetItem;
+	li->setData(Qt::UserRole,QVariant(path));
+	li->setText(QFileInfo(folderPath).fileName());
+	list->addItem(li);					
+	lastFolder.setPath(QFileInfo(folderPath).path());
 }

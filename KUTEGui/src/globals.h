@@ -51,7 +51,7 @@ extern QMenu				*tagMenu;
 extern QListWidget		*list;
 extern QStatusBar		*status;
 extern QString			folderPath;
-extern QDir				folder;
+extern QDir				lastFolder;
 extern QString			path;
 extern QString			realDataDir;
 
