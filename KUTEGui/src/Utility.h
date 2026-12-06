@@ -37,14 +37,12 @@ class UtilityClass : public QObject
 
 		void						connectCBByName(QStringView name,CC_Callback cb);
 		static QString			titleCaseString(QString str);
-		//void DropFilter(QObject *parent=nullptr) : QObject(parent){};
 
 	private:
 		QMap<int,CC_Callback>	cbByName;
 
 		bool						eventFilter(QObject *watched,QEvent *event) override;
 		void						triggerCallbackByName(QStringView name,QString txt);
-
 };
 
 #endif
