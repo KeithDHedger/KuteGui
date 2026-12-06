@@ -31,6 +31,7 @@
 
 #include "QT_AboutBox.h"
 #include "QT_RunExternalProc.h"
+#include "Utility.h"
 #include "functions.h"
 
 struct entryBox
@@ -45,6 +46,9 @@ enum {TITLE=0,ARTIST,ALBUM,TRACK,TOTALTRACKS,CD,GENRE,YEAR,COMPILATION,COMPOSER,
 extern const char		*tagNames[];
 extern const char		*tagOpts[];
 extern QVector<entryBox>	tags;
+extern QAction			*saveFileTags;
+extern QAction			*saveAllFileTags;
+
 extern QMainWindow		*mainWindow;
 extern QMenu				*fileMenu;
 extern QMenu				*tagMenu;

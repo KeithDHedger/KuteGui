@@ -27,13 +27,14 @@ int main(int argc, char **argv)
 	QSettings	prefs("KDHedger",PACKAGE_NAME);
 	QApplication	app(argc,argv);
 	QVBoxLayout	*vbox=NULL;
-	QWidget		*hbox;
-	QWidget		*centre;
-	QMenuBar		*mbar;
-	QAction		*act;
-	QToolBar		*toolbar;
-	QWidget		*stretchwidg;
+	QWidget		*hbox=NULL;
+	QWidget		*centre=NULL;
+	QMenuBar		*mbar=NULL;
+	QAction		*act=NULL;
+	QToolBar		*toolbar=NULL;
+	QWidget		*stretchwidg=NULL;
 	bool			useargs=false;
+	UtilityClass	filter;
 
 	if(QProcess::execute("sh",QStringList()<<"-c"<<"which kute 2>&1 >/dev/null")==1)
 		{
@@ -54,10 +55,19 @@ int main(int argc, char **argv)
 	centre=new QWidget;
 	vbox=new QVBoxLayout(centre);
 
+	mbar=mainWindow->menuBar();
+	toolbar=new QToolBar(mainWindow);
+	mainWindow->addToolBar(toolbar);
+	list=new QListWidget;
+
+	fileMenu=mbar->addMenu("&File");
+	tagMenu=mbar->addMenu("&Tags");
+	setHelpMenu();
+	saveFileTags=tagMenu->addAction(QIcon::fromTheme("document-save"),"Write Tags For File");
+	saveAllFileTags=tagMenu->addAction(QIcon::fromTheme("document-save"),"Write Tags For All Files");
+
 	folderPath=prefs.value("app/lastfolder").toString();
 	lastFolder.setPath(folderPath);
-
-	list=new QListWidget;
 
 	if(argc>1)
 		{
@@ -79,13 +89,14 @@ int main(int argc, char **argv)
 				}
 		}
 
-	mbar=mainWindow->menuBar();
-	toolbar=new QToolBar(mainWindow);
-	mainWindow->addToolBar(toolbar);
-
-	fileMenu=mbar->addMenu("&File");
-	tagMenu=mbar->addMenu("&Tags");
-	setHelpMenu();
+	act=fileMenu->addAction(QIcon::fromTheme("list-remove"),"Clear List");
+	toolbar->addAction(act);
+	QObject::connect(act,&QAction::triggered,[&prefs](bool checked)
+		{
+			list->clear();
+			clearTags();
+			setEnabled();
+		});
 
 	act=fileMenu->addAction(QIcon::fromTheme("document-open"),"Open File");
 	toolbar->addAction(act);
@@ -110,12 +121,6 @@ int main(int argc, char **argv)
 		{
 			folderPath=QFileDialog::getExistingDirectory(mainWindow,"Select Folder ...",lastFolder.path());
 			loadFolder(folderPath);
-
-			if(list->count()>0)
-				{
-					list->setCurrentItem(list->item(0));
-					setTags();
-				}
 		});
 
 	toolbar->addSeparator();
@@ -138,16 +143,14 @@ int main(int argc, char **argv)
 
 	toolbar->addSeparator();
 
-	act=tagMenu->addAction(QIcon::fromTheme("document-save"),"Write Tags For File");
-	toolbar->addAction(act);
-	QObject::connect(act,&QAction::triggered,[](bool checked)
+	toolbar->addAction(saveFileTags);
+	QObject::connect(saveFileTags,&QAction::triggered,[](bool checked)
 		{
 			writeTags();
 		});
 
-	act=tagMenu->addAction(QIcon::fromTheme("document-save"),"Write Tags For All Files");
-	toolbar->addAction(act);
-	QObject::connect(act,&QAction::triggered,[](bool checked)
+	toolbar->addAction(saveAllFileTags);
+	QObject::connect(saveAllFileTags,&QAction::triggered,[](bool checked)
 		{
 			writeAllTags();
 		});
@@ -171,7 +174,11 @@ int main(int argc, char **argv)
 	toolbar->addAction(act);
 	QObject::connect(act,&QAction::triggered,[](bool checked)
 		{
-			doTitleCase();
+			for(entryBox te:tags)
+				{
+					if(te.use->checkState()==Qt::Checked)
+						te.tag->setText(UtilityClass::titleCaseString(te.tag->text()));
+				}
 		});
 
 	stretchwidg=new QWidget(toolbar);
@@ -218,11 +225,6 @@ int main(int argc, char **argv)
 				}
 		});
 
-	if(list->count()>0)
-		{
-			list->setCurrentItem(list->item(0));
-			setTags();
-		}
 	QObject::connect(list,&QListWidget::itemClicked,[](QListWidgetItem *item)
 		{
 			setTags();
@@ -238,6 +240,23 @@ int main(int argc, char **argv)
 	status->setSizeGripEnabled(false);
 	vbox->addWidget(status);
 
+	list->setAcceptDrops(true);
+	list->viewport()->installEventFilter(&filter);
+	filter.connectCBByName(QStringLiteral("droppedurl"),[](QString msg)
+		{
+			QUrl url(msg);
+			if(QFileInfo(url.toLocalFile()).isDir()==true)
+				loadFolder(url.toLocalFile());
+			else
+				loadFile(url.toLocalFile());
+		});
+
+	if(list->count()>0)
+		{
+			list->setCurrentItem(list->item(0));
+			setTags();
+		}
+
 	mainWindow->setCentralWidget(centre);
 	selectAllTags();
 
@@ -250,8 +269,12 @@ int main(int argc, char **argv)
 	retval=app.exec();
 
 	prefs.setValue("app/geometry",mainWindow->saveGeometry());
-	prefs.setValue("app/lastfolder",QFileInfo(list->currentItem()->data(Qt::UserRole).toString()).path());
+	if(list->count()>0)
+		prefs.setValue("app/lastfolder",QFileInfo(list->currentItem()->data(Qt::UserRole).toString()).path());
+	else
+		prefs.setValue("app/lastfolder","");
 
+	delete mbar;
 	delete mainWindow;
 
 	return(retval);

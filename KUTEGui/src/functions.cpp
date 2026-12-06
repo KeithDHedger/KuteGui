@@ -76,13 +76,17 @@ void setTags(void)
 		});
 	procs.setCommands(tsl);
 	procs.runCommands();
+	setEnabled();
 }
 
 void writeTags(void)
 {
-	int			tagnum=0;
-	QString	command;	
+	int					tagnum=0;
+	QString				command;	
 	QT_RunExternalProc	procs;
+
+	if(list->count()==0)
+		return;
 
 	QMessageBox::StandardButton ret=QMessageBox::warning(mainWindow,"Write Tags","Do you want to write these tags?",QMessageBox::Ok|QMessageBox::Cancel,QMessageBox::Cancel);
 
@@ -119,6 +123,9 @@ void writeAllTags(void)
 	QT_RunExternalProc	procs;
 	int					tagnum;
 
+	if(list->count()==0)
+		return;
+
 	QMessageBox::StandardButton ret=QMessageBox::warning(mainWindow,"Write Tags For All Files","Do you want to write all tags to all files?",QMessageBox::Ok|QMessageBox::Cancel,QMessageBox::Cancel);
 
 	if(ret==QMessageBox::Ok)
@@ -152,23 +159,6 @@ void writeAllTags(void)
 	list->setCurrentItem(list->item(0));
 	setTags();
 	status->clearMessage();	
-}
-
-void doTitleCase(void)
-{
-	QStringList words;
-	for(entryBox te:tags)
-		{
-			if(te.use->checkState()==Qt::Checked)
-				{
-					words=te.tag->text().toLower().split(QLatin1Char(' '),Qt::SkipEmptyParts);
-					for(QString &word:words)
-						{
-							word[0]=word[0].toTitleCase();
-						}
-					te.tag->setText(words.join(QLatin1Char(' ')));
-				}
-		}
 }
 
 void selectAllTags(void)
@@ -246,10 +236,13 @@ QMenu* setHelpMenu(void)
 	return(menu);
 }
 
-void loadFolder(QString path)
+void loadFolder(QString path,bool clear)
 {
-	list->clear();
-	clearTags();
+	if(clear==true)
+		{
+			list->clear();
+			clearTags();
+		}
 
 	list->addItems(QDir(path).entryList(QStringList()<<"*.flac"<<"*.mp3"<<"*.mp4"<<"*.m4a",QDir::Files | QDir::NoDotAndDotDot,QDir::Name));
 
@@ -264,6 +257,7 @@ void loadFolder(QString path)
 			list->setCurrentItem(list->item(0));
 			setTags();
 		}
+	setEnabled();
 }
 
 void loadFile(QString path)
@@ -274,4 +268,19 @@ void loadFile(QString path)
 	li->setText(QFileInfo(folderPath).fileName());
 	list->addItem(li);					
 	lastFolder.setPath(QFileInfo(folderPath).path());
+	setEnabled();
+}
+
+void setEnabled(void)
+{
+	if(list->count()==0)
+		{
+			saveFileTags->setEnabled(false);
+			saveAllFileTags->setEnabled(false);
+		}
+	else
+		{
+			saveFileTags->setEnabled(true);
+			saveAllFileTags->setEnabled(true);
+		}
 }

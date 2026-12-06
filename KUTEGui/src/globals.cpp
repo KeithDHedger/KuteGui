@@ -25,10 +25,13 @@ const char *tagOpts[]={"--title","--artist","--album","--track","--total-tracks"
 
 QMainWindow			*mainWindow=NULL;
 QVector<entryBox>	tags;
-QMenu				*fileMenu;
-QMenu				*tagMenu;
-QListWidget			*list;
-QStatusBar			*status;
+QAction				*saveFileTags=NULL;
+QAction				*saveAllFileTags=NULL;
+
+QMenu				*fileMenu=NULL;
+QMenu				*tagMenu=NULL;
+QListWidget			*list=NULL;
+QStatusBar			*status=NULL;
 QString				folderPath="";
 QDir					lastFolder;
 QString				path;

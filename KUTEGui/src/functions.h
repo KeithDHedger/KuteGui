@@ -25,16 +25,16 @@
 #include "globals.h"
 
 QWidget *setUpTag(const char* label);
-void clearTags(void);
-void setTags(void);
-void writeTags(void);
-void selectAllTags(void);
-void deSelectAllTags(void);
-void writeAllTags(void);
-QMenu* setHelpMenu(void);
-void doTitleCase(void);
+QMenu	*setHelpMenu(void);
+void		clearTags(void);
+void		setTags(void);
+void		writeTags(void);
+void		selectAllTags(void);
+void		deSelectAllTags(void);
+void		writeAllTags(void);
 
-void loadFolder(QString path);
-void loadFile(QString path);
+void		loadFolder(QString path,bool clear=true);
+void		loadFile(QString path);
+void		setEnabled(void);
 
 #endif
